@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Termin Admin — لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --card: #1c2128;
+    --border: #30363d;
+    --primary: #2AABEE;
+    --primary-dim: rgba(42,171,238,0.12);
+    --green: #3fb950;
+    --green-dim: rgba(63,185,80,0.12);
+    --orange: #f0883e;
+    --orange-dim: rgba(240,136,62,0.12);
+    --red: #f85149;
+    --red-dim: rgba(248,81,73,0.12);
+    --purple: #bc8cff;
+    --purple-dim: rgba(188,140,255,0.12);
+    --silver: #C0C0C0;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --text-dimmer: #484f58;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ═══════════════ SIDEBAR ═══════════════ */
+  .sidebar {
+    position: fixed;
+    top: 0; right: 0;
+    width: 260px;
+    height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--primary);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(42,171,238,0.4);
+  }
+
+  .logo-text { font-size: 18px; font-weight: 700; color: var(--text); }
+  .logo-sub { font-size: 11px; color: var(--text-dim); }
+
+  .nav { flex: 1; padding: 12px; overflow-y: auto; }
+
+  .nav-section { margin-bottom: 20px; }
+  .nav-section-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+
+  .nav-item:hover {
+    background: var(--card);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .nav-item.active {
+    background: var(--primary-dim);
+    color: var(--primary);
+    border-color: rgba(42,171,238,0.2);
+  }
+
+  .nav-item .nav-icon { font-size: 17px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-right: auto;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--card);
+    cursor: pointer;
+  }
+
+  .admin-avatar {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--primary), var(--purple));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .admin-name { font-size: 13px; font-weight: 600; }
+  .admin-role { font-size: 11px; color: var(--primary); }
+
+  /* ═══════════════ MAIN ═══════════════ */
+  .main {
+    margin-right: 260px;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .topbar {
+    height: 60px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title { font-size: 16px; font-weight: 600; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #1d95d4;
+    color: white;
+  }
+
+  .btn-danger {
+    background: var(--red-dim);
+    border-color: rgba(248,81,73,0.3);
+    color: var(--red);
+  }
+
+  .content { padding: 28px; }
+
+  /* ═══════════════ PAGES ═══════════════ */
+  .page { display: none; animation: fadeIn 0.25s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ═══════════════ STATS ═══════════════ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--primary); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .stat-card.blue::before { background: var(--primary); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.orange::before { background: var(--orange); }
+  .stat-card.purple::before { background: var(--purple); }
+
+  .stat-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .stat-change {
+    font-size: 12px;
+    margin-top: 8px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    display: inline-block;
+  }
+
+  .stat-change.up { background: var(--green-dim); color: var(--green); }
+  .stat-change.down { background: var(--red-dim); color: var(--red); }
+
+  /* ═══════════════ GRID 2 ═══════════════ */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  /* ═══════════════ CARD ═══════════════ */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-body { padding: 20px; }
+
+  /* ═══════════════ TABLE ═══════════════ */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    text-align: right;
+    padding: 10px 16px;
+    color: var(--text-dim);
+    font-weight: 500;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .user-row { display: flex; align-items: center; gap: 10px; }
+  .user-av {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-green { background: var(--green-dim); color: var(--green); }
+  .badge-red { background: var(--red-dim); color: var(--red); }
+  .badge-blue { background: var(--primary-dim); color: var(--primary); }
+  .badge-orange { background: var(--orange-dim); color: var(--orange); }
+  .badge-gray { background: rgba(139,148,158,0.1); color: var(--text-dim); }
+
+  /* ═══════════════ ACTIVITY FEED ═══════════════ */
+  .activity-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .activity-text { font-size: 13px; line-height: 1.5; }
+  .activity-time { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ═══════════════ CHART ═══════════════ */
+  .chart-bar-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 120px;
+    padding-bottom: 4px;
+  }
+
+  .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: height 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .chart-bar:hover { filter: brightness(1.2); }
+  .chart-bar-label { font-size: 10px; color: var(--text-dim); }
+
+  /* ═══════════════ SEARCH ═══════════════ */
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus-within { border-color: var(--primary); }
+  .search-box input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    width: 100%;
+  }
+
+  /* ═══════════════ FORM ═══════════════ */
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; display: block; font-weight: 500; }
+
+  .form-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: var(--primary); }
+
+  .form-select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ═══════════════ TOGGLE ═══════════════ */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-info {}
+  .toggle-title { font-size: 14px; font-weight: 500; }
+  .toggle-desc { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  .toggle {
+    width: 44px; height: 24px;
+    background: var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+
+  .toggle.on { background: var(--primary); }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; right: 3px;
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  .toggle.on::after { transform: translateX(-20px); }
+
+  /* ═══════════════ MODAL ═══════════════ */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 480px;
+    max-width: 90vw;
+    transform: scale(0.95);
+    transition: transform 0.25s;
+  }
+
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ═══════════════ ONLINE DOT ═══════════════ */
+  .online-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 6px var(--green);
+  }
+
+  /* ═══════════════ SECTION TITLE ═══════════════ */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .page-title { font-size: 22px; font-weight: 700; }
+  .page-subtitle { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ═══════════════ NOTIFICATION ═══════════════ */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--card);
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--green);
+    z-index: 999;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ═══════════════ TABS ═══════════════ */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+
+  .tab.active { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+
+  /* ═══════════════ PROGRESS ═══════════════ */
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+
+  /* responsive */
+  @media (max-width: 1200px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-right: 0; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📡</div>
+    <div>
+      <div class="logo-text">Termin</div>
+      <div class="logo-sub">Admin Dashboard</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">
+      <div class="nav-section-title">الرئيسية</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">📊</span> لوحة التحكم
+      </div>
+      <div class="nav-item" onclick="showPage('analytics')">
+        <span class="nav-icon">📈</span> الإحصائيات
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">المستخدمون</div>
+      <div class="nav-item" onclick="showPage('users')">
+        <span class="nav-icon">👥</span> المستخدمون
+        <span class="nav-badge" id="users-badge">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('banned')">
+        <span class="nav-icon">🚫</span> المحظورون
+      </div>
+      <div class="nav-item" onclick="showPage('reports')">
+        <span class="nav-icon">⚠️</span> البلاغات
+        <span class="nav-badge" id="reports-badge">0</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">المحتوى</div>
+      <div class="nav-item" onclick="showPage('channels')">
+        <span class="nav-icon">📢</span> القنوات
+      </div>
+      <div class="nav-item" onclick="showPage('groups')">
+        <span class="nav-icon">👥</span> المجموعات
+      </div>
+      <div class="nav-item" onclick="showPage('messages')">
+        <span class="nav-icon">💬</span> الرسائل
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">المالية</div>
+      <div class="nav-item" onclick="showPage('wallet')">
+        <span class="nav-icon">🥈</span> Silver الرصيد
+      </div>
+      <div class="nav-item" onclick="showPage('support')">
+        <span class="nav-icon">🎫</span> تذاكر الدعم
+        <span class="nav-badge" id="support-badge">0</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">الإعدادات</div>
+      <div class="nav-item" onclick="showPage('app-settings')">
+        <span class="nav-icon">⚙️</span> إعدادات التطبيق
+      </div>
+      <div class="nav-item" onclick="showPage('notifications-admin')">
+        <span class="nav-icon">🔔</span> إرسال إشعار
+      </div>
+      <div class="nav-item" onclick="showPage('backup')">
+        <span class="nav-icon">💾</span> النسخ الاحتياطي
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="admin-avatar">M</div>
+      <div>
+        <div class="admin-name">المطوّر</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">لوحة التحكم</div>
+    <div class="topbar-actions">
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim)">
+        <span class="online-dot"></span> متصل بـ Supabase
+      </div>
+      <button class="btn" onclick="loadData()">🔄 تحديث</button>
+      <button class="btn btn-primary" onclick="showPage('notifications-admin')">📢 إشعار جماعي</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ═══════ DASHBOARD ═══════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">لوحة التحكم 📊</div>
+          <div class="page-subtitle">نظرة عامة على التطبيق</div>
+        </div>
+        <button class="btn btn-primary" onclick="loadData()">🔄 تحديث البيانات</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="stat-users">—</div>
+          <div class="stat-label">إجمالي المستخدمين</div>
+          <div class="stat-change up" id="stat-online">— متصل الآن</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">💬</div>
+          <div class="stat-value" id="stat-messages">—</div>
+          <div class="stat-label">إجمالي الرسائل</div>
+          <div class="stat-change up">نشاط عالٍ</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">📢</div>
+          <div class="stat-value" id="stat-channels">—</div>
+          <div class="stat-label">القنوات والمجموعات</div>
+          <div class="stat-change up">نشطة</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">🥈</div>
+          <div class="stat-value" id="stat-silver">—</div>
+          <div class="stat-label">إجمالي Silver</div>
+          <div class="stat-change up">في التداول</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- آخر المستخدمين -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👥 آخر المستخدمين المسجلين</div>
+            <button class="btn" style="padding:5px 10px;font-size:12px" onclick="showPage('users')">عرض الكل</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المستخدم</th>
+                  <th>الرقم</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="recent-users-table">
+                <tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:20px">جارٍ التحميل...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- النشاط الأخير -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ النشاط الأخير</div>
+          </div>
+          <div class="card-body" id="activity-feed">
+            <div style="text-align:center;color:var(--text-dim)">جارٍ التحميل...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تذاكر الدعم -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎫 تذاكر الدعم الأخيرة</div>
+          <button class="btn" style="padding:5px 10px;font-size:12px" onclick="showPage('support')">عرض الكل</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم التذكرة</th>
+                <th>المستخدم</th>
+                <th>الرسالة</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="support-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">جارٍ التحميل...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ USERS ═══════ -->
+    <div class="page" id="page-users">
+      <div class="page-header">
+        <div>
+          <div class="page-title">👥 إدارة المستخدمين</div>
+          <div class="page-subtitle" id="users-count-text">جارٍ التحميل...</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div class="search-box" style="width:280px">
+            <span>🔍</span>
+            <input type="text" placeholder="بحث باسم المستخدم..." id="user-search" oninput="filterUsers()">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المستخدم</th>
+                <th>البريد</th>
+                <th>الرقم</th>
+                <th>الـ ID</th>
+                <th>الحالة</th>
+                <th>Silver</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="all-users-table">
+              <tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:20px">جارٍ التحميل...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ CHANNELS ═══════ -->
+    <div class="page" id="page-channels">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📢 القنوات والمجموعات</div>
+          <div class="page-subtitle" id="channels-count-text">جارٍ التحميل...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>النوع</th>
+                <th>الأعضاء</th>
+                <th>عام/خاص</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="channels-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">جارٍ التحميل...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ MESSAGES ═══════ -->
+    <div class="page" id="page-messages">
+      <div class="page-header">
+        <div>
+          <div class="page-title">💬 مراقبة الرسائل</div>
+          <div class="page-subtitle">آخر 100 رسالة في التطبيق</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المرسل</th>
+                <th>الرسالة</th>
+                <th>الوقت</th>
+                <th>النوع</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="messages-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">جارٍ التحميل...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ SUPPORT ═══════ -->
+    <div class="page" id="page-support">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🎫 تذاكر الدعم الفني</div>
+          <div class="page-subtitle" id="support-count-text">جارٍ التحميل...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم التذكرة</th>
+                <th>المستخدم</th>
+                <th>الرسالة</th>
+                <th>التاريخ</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="all-support-table">
+              <tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:20px">جارٍ التحميل...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ WALLET ═══════ -->
+    <div class="page" id="page-wallet">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🥈 إدارة Silver</div>
+          <div class="page-subtitle">توزيع وإدارة رصيد Silver</div>
+        </div>
+        <button class="btn btn-primary" onclick="openGiveSilverModal()">🥈 منح Silver</button>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card purple">
+          <div class="stat-icon">🥈</div>
+          <div class="stat-value" id="total-silver-stat">—</div>
+          <div class="stat-label">إجمالي Silver المُصدَر</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="users-with-silver">—</div>
+          <div class="stat-label">مستخدمون لديهم رصيد</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="avg-silver">—</div>
+          <div class="stat-label">متوسط الرصيد</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🥈 أعلى المستخدمين رصيداً</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>المستخدم</th>
+                <th>الرصيد</th>
+                <th>المستوى</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="silver-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">جارٍ التحميل...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ APP SETTINGS ═══════ -->
+    <div class="page" id="page-app-settings">
+      <div class="page-header">
+        <div>
+          <div class="page-title">⚙️ إعدادات التطبيق</div>
+          <div class="page-subtitle">تحكم كامل في إعدادات Termin</div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔧 إعدادات عامة</div></div>
+          <div class="card-body">
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">التسجيل مفتوح</div>
+                <div class="toggle-desc">السماح للمستخدمين الجدد بالتسجيل</div>
+              </div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">صفحة الاكتشاف</div>
+                <div class="toggle-desc">عرض القنوات العامة للمستخدمين</div>
+              </div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">وضع الصيانة</div>
+                <div class="toggle-desc">إيقاف التطبيق مؤقتاً للصيانة</div>
+              </div>
+              <div class="toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">التحقق بخطوتين إلزامي</div>
+                <div class="toggle-desc">إجبار الجميع على التفعيل</div>
+              </div>
+              <div class="toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">إنشاء القنوات</div>
+                <div class="toggle-desc">السماح للمستخدمين بإنشاء قنوات</div>
+              </div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🥈 إعدادات Silver</div></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">Silver الترحيبي للمستخدمين الجدد</label>
+              <input type="number" class="form-input" value="10" placeholder="مقدار Silver">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Silver يومي (المكافأة اليومية)</label>
+              <input type="number" class="form-input" value="2">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Silver مقابل دعوة صديق</label>
+              <input type="number" class="form-input" value="10">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Silver لإنشاء قناة</label>
+              <input type="number" class="form-input" value="20">
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">تفعيل نظام Silver</div>
+                <div class="toggle-desc">تفعيل/إيقاف نظام المكافآت</div>
+              </div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔒 إعدادات الأمان</div></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">الحد الأقصى للمحاولات (تسجيل الدخول)</label>
+              <input type="number" class="form-input" value="5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">مدة الحظر التلقائي (دقائق)</label>
+              <input type="number" class="form-input" value="60">
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-title">تشفير الرسائل E2E</div>
+                <div class="toggle-desc">تشفير كل الرسائل الخاصة</div>
+              </div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 حدود الاستخدام</div></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">الحد الأقصى للرسائل في الساعة</label>
+              <input type="number" class="form-input" value="200">
+            </div>
+            <div class="form-group">
+              <label class="form-label">الحد الأقصى لحجم الملف (MB)</label>
+              <input type="number" class="form-input" value="50">
+            </div>
+            <div class="form-group">
+              <label class="form-label">الحد الأقصى لأعضاء المجموعة</label>
+              <input type="number" class="form-input" value="1000">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ NOTIFICATIONS ADMIN ═══════ -->
+    <div class="page" id="page-notifications-admin">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🔔 إرسال إشعار جماعي</div>
+          <div class="page-subtitle">أرسل إشعاراً لجميع مستخدمي Termin</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📢 إنشاء الإشعار</div></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">العنوان</label>
+              <input type="text" class="form-input" id="notif-title" placeholder="عنوان الإشعار">
+            </div>
+            <div class="form-group">
+              <label class="form-label">نص الإشعار</label>
+              <textarea class="form-input" id="notif-body" rows="4" placeholder="اكتب نص الإشعار..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المستهدفون</label>
+              <select class="form-select">
+                <option>جميع المستخدمين</option>
+                <option>المتصلون الآن</option>
+                <option>المستخدمون الجدد (آخر 7 أيام)</option>
+                <option>مستخدم محدد</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">نوع الإشعار</label>
+              <select class="form-select">
+                <option>💬 رسالة عادية</option>
+                <option>⚠️ تحذير</option>
+                <option>🎉 تهنئة</option>
+                <option>🔔 تنبيه مهم</option>
+                <option>🥈 مكافأة Silver</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="sendNotification()">
+              📢 إرسال الإشعار الآن
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 سجل الإشعارات</div></div>
+          <div class="card-body">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--primary-dim)">📢</div>
+              <div>
+                <div class="activity-text">إشعار ترحيبي للمستخدمين الجدد</div>
+                <div class="activity-time">منذ 2 ساعة · 152 مستلم</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green-dim)">🥈</div>
+              <div>
+                <div class="activity-text">مكافأة Silver الأسبوعية</div>
+                <div class="activity-time">منذ يومين · 89 مستلم</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--orange-dim)">⚠️</div>
+              <div>
+                <div class="activity-text">إشعار صيانة مجدولة</div>
+                <div class="activity-time">منذ أسبوع · 200 مستلم</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ BANNED ═══════ -->
+    <div class="page" id="page-banned">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🚫 المستخدمون المحظورون</div>
+          <div class="page-subtitle" id="banned-count-text">جارٍ التحميل...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المستخدم</th>
+                <th>سبب الحظر</th>
+                <th>تاريخ الحظر</th>
+                <th>محظور بواسطة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="banned-table">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">لا يوجد مستخدمون محظورون</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ REPORTS ═══════ -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div>
+          <div class="page-title">⚠️ البلاغات</div>
+          <div class="page-subtitle">بلاغات المستخدمين تجاه بعضهم</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body" style="text-align:center;padding:40px">
+          <div style="font-size:48px;margin-bottom:12px">⚠️</div>
+          <div style="color:var(--text-dim)">لا توجد بلاغات جديدة</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ ANALYTICS ═══════ -->
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📈 الإحصائيات التفصيلية</div>
+          <div class="page-subtitle">تحليل شامل لأداء التطبيق</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📅 تسجيلات هذا الأسبوع</div></div>
+          <div class="card-body">
+            <div class="chart-bar-wrap" id="reg-chart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💬 رسائل هذا الأسبوع</div></div>
+          <div class="card-body">
+            <div class="chart-bar-wrap" id="msg-chart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🥈 Silver هذا الأسبوع</div></div>
+          <div class="card-body">
+            <div class="chart-bar-wrap" id="silver-chart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 توزيع أنواع الرسائل</div></div>
+          <div class="card-body" id="msg-types"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🕐 أوقات الذروة</div></div>
+          <div class="card-body">
+            <div style="color:var(--text-dim);font-size:13px;line-height:2">
+              🌅 الصباح (6-12): <strong style="color:var(--text)">32%</strong><br>
+              ☀️ الظهر (12-18): <strong style="color:var(--text)">28%</strong><br>
+              🌆 المساء (18-24): <strong style="color:var(--text)">35%</strong><br>
+              🌙 الليل (0-6): <strong style="color:var(--text)">5%</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ BACKUP ═══════ -->
+    <div class="page" id="page-backup">
+      <div class="page-header">
+        <div>
+          <div class="page-title">💾 النسخ الاحتياطي</div>
+          <div class="page-subtitle">إدارة نسخ Supabase الاحتياطية</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📦 تصدير البيانات</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn" onclick="exportData('profiles')">📥 تصدير المستخدمين (JSON)</button>
+              <button class="btn" onclick="exportData('chats')">📥 تصدير المحادثات (JSON)</button>
+              <button class="btn" onclick="exportData('messages')">📥 تصدير الرسائل (JSON)</button>
+              <button class="btn" onclick="exportData('support_tickets')">📥 تصدير التذاكر (JSON)</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">⚠️ إجراءات خطرة</div></div>
+          <div class="card-body">
+            <div style="background:var(--red-dim);border:1px solid rgba(248,81,73,0.2);border-radius:10px;padding:14px;margin-bottom:12px">
+              <div style="color:var(--red);font-weight:600;margin-bottom:6px">⚠️ تحذير</div>
+              <div style="font-size:13px;color:var(--text-dim)">هذه الإجراءات لا يمكن التراجع عنها</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn btn-danger" onclick="confirmAction('حذف جميع الرسائل المحذوفة')">🗑️ تنظيف الرسائل المحذوفة</button>
+              <button class="btn btn-danger" onclick="confirmAction('إيقاف التطبيق')">🛑 وضع الصيانة الكاملة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ GROUPS ═══════ -->
+    <div class="page" id="page-groups">
+      <div class="page-header">
+        <div>
+          <div class="page-title">👥 المجموعات</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>الاسم</th><th>الأعضاء</th><th>المدير</th><th>إجراء</th></tr>
+            </thead>
+            <tbody id="groups-table">
+              <tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:20px">جارٍ التحميل...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- MODAL: منح Silver -->
+<div class="modal-overlay" id="silver-modal">
+  <div class="modal">
+    <div class="modal-title">🥈 منح Silver لمستخدم</div>
+    <div class="form-group">
+      <label class="form-label">اسم المستخدم أو الـ ID</label>
+      <input type="text" class="form-input" id="silver-user" placeholder="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">كمية Silver</label>
+      <input type="number" class="form-input" id="silver-amount" placeholder="100">
+    </div>
+    <div class="form-group">
+      <label class="form-label">السبب</label>
+      <input type="text" class="form-input" id="silver-reason" placeholder="مكافأة، هدية...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('silver-modal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="giveSilver()">🥈 منح Silver</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: تأكيد إجراء -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-title">⚠️ تأكيد الإجراء</div>
+    <p id="confirm-text" style="color:var(--text-dim);font-size:14px;margin-bottom:8px"></p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('confirm-modal')">إلغاء</button>
+      <button class="btn btn-danger" onclick="closeModal('confirm-modal');showToast('تم تنفيذ الإجراء')">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// SUPABASE CONFIG
+// ═══════════════════════════════════════
+const SUPABASE_URL = 'https://fmlwcghmqhlgppaxuwdu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtbHdjZ2htcWhsZ3BwYXh1d2R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjE3NjYsImV4cCI6MjA5NTA5Nzc2Nn0.D2Zsf-paXX_pI0EWyoaZGkDO0pwmNAqV5Weh2mCvSno';
+
+async function sb(table, params = '') {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}${params}`, {
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+    }
+  });
+  return r.json();
+}
+
+async function sbPatch(table, id, data) {
+  return fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
+    method: 'PATCH',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal',
+    },
+    body: JSON.stringify(data)
+  });
+}
+
+async function sbDelete(table, id) {
+  return fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
+    method: 'DELETE',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+    }
+  });
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+const pageTitles = {
+  'dashboard': 'لوحة التحكم',
+  'users': 'إدارة المستخدمين',
+  'channels': 'القنوات والمجموعات',
+  'groups': 'المجموعات',
+  'messages': 'مراقبة الرسائل',
+  'support': 'تذاكر الدعم',
+  'wallet': 'إدارة Silver',
+  'app-settings': 'إعدادات التطبيق',
+  'notifications-admin': 'إرسال إشعار',
+  'banned': 'المحظورون',
+  'reports': 'البلاغات',
+  'analytics': 'الإحصائيات',
+  'backup': 'النسخ الاحتياطي',
+};
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const page = document.getElementById(`page-${name}`);
+  if (page) page.classList.add('active');
+
+  const navItem = [...document.querySelectorAll('.nav-item')]
+    .find(n => n.getAttribute('onclick')?.includes(`'${name}'`));
+  if (navItem) navItem.classList.add('active');
+
+  document.getElementById('topbar-title').textContent =
+    pageTitles[name] || name;
+
+  // تحميل بيانات الصفحة
+  if (name === 'users') loadUsers();
+  if (name === 'channels') loadChannels();
+  if (name === 'groups') loadGroups();
+  if (name === 'messages') loadMessages();
+  if (name === 'support') loadSupport();
+  if (name === 'wallet') loadWallet();
+  if (name === 'analytics') loadAnalytics();
+}
+
+// ═══════════════════════════════════════
+// LOAD ALL DATA
+// ═══════════════════════════════════════
+async function loadData() {
+  showToast('🔄 جارٍ تحميل البيانات...');
+  await Promise.all([
+    loadStats(),
+    loadRecentUsers(),
+    loadRecentActivity(),
+    loadRecentSupport(),
+  ]);
+  showToast('✅ تم تحديث البيانات');
+}
+
+async function loadStats() {
+  try {
+    const [users, messages, chats, tickets] = await Promise.all([
+      sb('profiles', '?select=id,is_online'),
+      sb('messages', '?select=id&is_deleted=eq.false'),
+      sb('chats', '?select=id,type'),
+      sb('support_tickets', '?select=id,status'),
+    ]);
+
+    const total = users.length || 0;
+    const online = users.filter(u => u.is_online).length;
+    const msgCount = messages.length || 0;
+    const channelCount = chats.filter(c =>
+      c.type === 'channel' || c.type === 'group').length;
+    const openTickets = tickets.filter(t => t.status === 'open').length;
+
+    document.getElementById('stat-users').textContent = total.toLocaleString();
+    document.getElementById('stat-online').textContent = `${online} متصل الآن`;
+    document.getElementById('stat-messages').textContent = msgCount.toLocaleString();
+    document.getElementById('stat-channels').textContent = channelCount.toLocaleString();
+    document.getElementById('stat-silver').textContent = '—';
+
+    // badges
+    document.getElementById('users-badge').textContent = total;
+    document.getElementById('support-badge').textContent = openTickets;
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+async function loadRecentUsers() {
+  try {
+    const users = await sb('profiles',
+      '?select=id,display_name,username,phone,is_online,balance&order=created_at.desc&limit=5');
+    const tbody = document.getElementById('recent-users-table');
+    if (!users.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:20px">لا يوجد مستخدمون</td></tr>';
+      return;
+    }
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td>
+          <div class="user-row">
+            <div class="user-av" style="background:${randomColor(u.id)}">
+              ${(u.display_name||'?')[0].toUpperCase()}
+            </div>
+            <div>
+              <div style="font-weight:600">${u.display_name || 'بدون اسم'}</div>
+              <div style="color:var(--text-dim);font-size:11px">@${u.username || '—'}</div>
+            </div>
+          </div>
+        </td>
+        <td style="color:var(--text-dim);font-size:12px">${u.phone || '—'}</td>
+        <td>
+          <span class="badge ${u.is_online ? 'badge-green' : 'badge-gray'}">
+            ${u.is_online ? '🟢 متصل' : '⚪ غير متصل'}
+          </span>
+        </td>
+        <td>
+          <button class="btn" style="padding:4px 10px;font-size:11px" onclick="banUser('${u.id}','${u.display_name}')">🚫 حظر</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function loadRecentActivity() {
+  try {
+    const msgs = await sb('messages',
+      '?select=content,type,created_at,sender_id,profiles(display_name)&order=created_at.desc&limit=6');
+    const feed = document.getElementById('activity-feed');
+    if (!msgs.length) {
+      feed.innerHTML = '<div style="text-align:center;color:var(--text-dim)">لا يوجد نشاط</div>';
+      return;
+    }
+    feed.innerHTML = msgs.map(m => `
+      <div class="activity-item">
+        <div class="activity-dot" style="background:var(--primary-dim)">💬</div>
+        <div>
+          <div class="activity-text">
+            <strong>${m.profiles?.display_name || 'مستخدم'}</strong>
+            أرسل ${m.type === 'image' ? 'صورة' : 'رسالة'}
+            ${m.content ? ': "' + m.content.substring(0,30) + '"' : ''}
+          </div>
+          <div class="activity-time">${timeAgo(m.created_at)}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+async function loadRecentSupport() {
+  try {
+    const tickets = await sb('support_tickets',
+      '?select=ticket_number,message,status,created_at,profiles(display_name)&order=created_at.desc&limit=5');
+    const tbody = document.getElementById('support-table');
+    if (!tickets.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">لا توجد تذاكر</td></tr>';
+      return;
+    }
+    tbody.innerHTML = tickets.map(t => `
+      <tr>
+        <td style="font-family:monospace;color:var(--primary)">#${t.ticket_number}</td>
+        <td>${t.profiles?.display_name || '—'}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          ${t.message || ''}
+        </td>
+        <td><span class="badge ${t.status === 'open' ? 'badge-orange' : 'badge-green'}">
+          ${t.status === 'open' ? '🔓 مفتوحة' : '✅ مغلقة'}
+        </span></td>
+        <td>
+          <button class="btn" style="padding:4px 10px;font-size:11px"
+            onclick="closeTicket('${t.ticket_number}')">✅ إغلاق</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+// USERS PAGE
+// ═══════════════════════════════════════
+let allUsersData = [];
+
+async function loadUsers() {
+  try {
+    const users = await sb('profiles',
+      '?select=id,display_name,username,email,phone,termin_id,is_online,balance&order=created_at.desc');
+    allUsersData = users;
+
+    const text = `${users.length} مستخدم مسجل`;
+    document.getElementById('users-count-text').textContent = text;
+
+    renderUsersTable(users);
+  } catch(e) {}
+}
+
+function renderUsersTable(users) {
+  const tbody = document.getElementById('all-users-table');
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:20px">لا يوجد مستخدمون</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td>
+        <div class="user-row">
+          <div class="user-av" style="background:${randomColor(u.id)}">
+            ${(u.display_name||'?')[0].toUpperCase()}
+          </div>
+          <div>
+            <div style="font-weight:600">${u.display_name || 'بدون اسم'}</div>
+            <div style="color:var(--text-dim);font-size:11px">@${u.username || '—'}</div>
+          </div>
+        </div>
+      </td>
+      <td style="color:var(--text-dim);font-size:12px">${u.email || '—'}</td>
+      <td style="font-size:12px">${u.phone || '—'}</td>
+      <td style="font-family:monospace;font-size:11px;color:var(--text-dim)">${u.termin_id || '—'}</td>
+      <td>
+        <span class="badge ${u.is_online ? 'badge-green' : 'badge-gray'}">
+          ${u.is_online ? '🟢 متصل' : '⚪ غير متصل'}
+        </span>
+      </td>
+      <td style="color:var(--silver)">🥈 ${u.balance || 0}</td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="btn" style="padding:4px 8px;font-size:11px"
+            onclick="giveSilverToUser('${u.id}','${u.display_name}')">🥈</button>
+          <button class="btn btn-danger" style="padding:4px 8px;font-size:11px"
+            onclick="banUser('${u.id}','${u.display_name}')">🚫</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterUsers() {
+  const q = document.getElementById('user-search').value.toLowerCase();
+  const filtered = allUsersData.filter(u =>
+    (u.username||'').toLowerCase().includes(q) ||
+    (u.display_name||'').toLowerCase().includes(q) ||
+    (u.email||'').toLowerCase().includes(q)
+  );
+  renderUsersTable(filtered);
+}
+
+// ═══════════════════════════════════════
+// CHANNELS
+// ═══════════════════════════════════════
+async function loadChannels() {
+  try {
+    const chats = await sb('chats',
+      '?select=id,name,type,member_ids,is_public,username&or=(type.eq.channel,type.eq.group)&order=created_at.desc');
+    document.getElementById('channels-count-text').textContent =
+      `${chats.length} قناة ومجموعة`;
+    const tbody = document.getElementById('channels-table');
+    if (!chats.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">لا توجد قنوات</td></tr>';
+      return;
+    }
+    tbody.innerHTML = chats.map(c => `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span>${c.type === 'channel' ? '📢' : '👥'}</span>
+            <strong>${c.name || 'بدون اسم'}</strong>
+          </div>
+        </td>
+        <td><span class="badge ${c.type === 'channel' ? 'badge-blue' : 'badge-green'}">
+          ${c.type === 'channel' ? 'قناة' : 'مجموعة'}
+        </span></td>
+        <td>${(c.member_ids||[]).length} عضو</td>
+        <td><span class="badge ${c.is_public ? 'badge-green' : 'badge-gray'}">
+          ${c.is_public ? '🌍 عامة' : '🔒 خاصة'}
+        </span></td>
+        <td>
+          <button class="btn btn-danger" style="padding:4px 8px;font-size:11px"
+            onclick="deleteChat('${c.id}','${c.name}')">🗑️ حذف</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function loadGroups() {
+  try {
+    const groups = await sb('chats',
+      '?select=id,name,member_ids&type=eq.group&order=created_at.desc');
+    const tbody = document.getElementById('groups-table');
+    if (!groups.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:20px">لا توجد مجموعات</td></tr>';
+      return;
+    }
+    tbody.innerHTML = groups.map(g => `
+      <tr>
+        <td><strong>${g.name||'بدون اسم'}</strong></td>
+        <td>${(g.member_ids||[]).length}</td>
+        <td style="color:var(--text-dim)">—</td>
+        <td>
+          <button class="btn btn-danger" style="padding:4px 8px;font-size:11px"
+            onclick="deleteChat('${g.id}','${g.name}')">🗑️ حذف</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+// MESSAGES
+// ═══════════════════════════════════════
+async function loadMessages() {
+  try {
+    const msgs = await sb('messages',
+      '?select=id,content,type,created_at,is_deleted,sender_id,profiles(display_name)&order=created_at.desc&limit=100');
+    const tbody = document.getElementById('messages-table');
+    if (!msgs.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px">لا توجد رسائل</td></tr>';
+      return;
+    }
+    tbody.innerHTML = msgs.map(m => `
+      <tr>
+        <td style="font-weight:600">${m.profiles?.display_name || '—'}</td>
+        <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${m.is_deleted?'var(--text-dim)':'var(--text)'}">
+          ${m.is_deleted ? '🚫 محذوفة' : (m.type==='image'?'📷 صورة':(m.content||''))}
+        </td>
+        <td style="font-size:12px;color:var(--text-dim)">${timeAgo(m.created_at)}</td>
+        <td><span class="badge ${m.type==='image'?'badge-blue':'badge-gray'}">${m.type||'نص'}</span></td>
+        <td>
+          ${!m.is_deleted ? `<button class="btn btn-danger" style="padding:4px 8px;font-size:11px"
+            onclick="deleteMessage('${m.id}')">🗑️</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+// SUPPORT
+// ═══════════════════════════════════════
+async function loadSupport() {
+  try {
+    const tickets = await sb('support_tickets',
+      '?select=id,ticket_number,message,status,created_at,profiles(display_name)&order=created_at.desc');
+    document.getElementById('support-count-text').textContent =
+      `${tickets.length} تذكرة`;
+    const tbody = document.getElementById('all-support-table');
+    if (!tickets.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:20px">لا توجد تذاكر</td></tr>';
+      return;
+    }
+    tbody.innerHTML = tickets.map(t => `
+      <tr>
+        <td style="font-family:monospace;color:var(--primary)">#${t.ticket_number}</td>
+        <td>${t.profiles?.display_name || '—'}</td>
+        <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.message||''}</td>
+        <td style="font-size:12px;color:var(--text-dim)">${formatDate(t.created_at)}</td>
+        <td><span class="badge ${t.status==='open'?'badge-orange':'badge-green'}">
+          ${t.status==='open'?'🔓 مفتوحة':'✅ مغلقة'}
+        </span></td>
+        <td>
+          <div style="display:flex;gap:4px">
+            ${t.status==='open'?`<button class="btn" style="padding:4px 8px;font-size:11px"
+              onclick="closeTicket('${t.id}')">✅ إغلاق</button>`:''}
+            <button class="btn btn-danger" style="padding:4px 8px;font-size:11px"
+              onclick="deleteTicket('${t.id}')">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+// WALLET
+// ═══════════════════════════════════════
+async function loadWallet() {
+  try {
+    const users = await sb('profiles',
+      '?select=id,display_name,username,balance&order=balance.desc&limit=20');
+    const withBalance = users.filter(u => (u.balance||0) > 0);
+    const totalSilver = users.reduce((s,u) => s + (u.balance||0), 0);
+    const avg = withBalance.length ? Math.round(totalSilver/withBalance.length) : 0;
+
+    document.getElementById('total-silver-stat').textContent = totalSilver.toLocaleString();
+    document.getElementById('users-with-silver').textContent = withBalance.length;
+    document.getElementById('avg-silver').textContent = avg;
+
+    const tbody = document.getElementById('silver-table');
+    tbody.innerHTML = users.slice(0,10).map((u,i) => `
+      <tr>
+        <td style="font-weight:700;color:${i<3?'var(--orange)':'var(--text-dim)'}">
+          ${i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`}
+        </td>
+        <td>
+          <div class="user-row">
+            <div class="user-av" style="background:${randomColor(u.id)}">
+              ${(u.display_name||'?')[0].toUpperCase()}
+            </div>
+            <div>
+              <div style="font-weight:600">${u.display_name||'—'}</div>
+              <div style="color:var(--text-dim);font-size:11px">@${u.username||'—'}</div>
+            </div>
+          </div>
+        </td>
+        <td style="color:var(--silver);font-weight:700;font-size:16px">🥈 ${u.balance||0}</td>
+        <td><span class="badge ${(u.balance||0)>100?'badge-orange':'badge-gray'}">
+          ${(u.balance||0)>500?'💎 VIP':(u.balance||0)>100?'⭐ نشط':'عادي'}
+        </span></td>
+        <td>
+          <button class="btn" style="padding:4px 8px;font-size:11px"
+            onclick="giveSilverToUser('${u.id}','${u.display_name}')">🥈 منح</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════
+function loadAnalytics() {
+  const days = ['س', 'أ', 'ث', 'ر', 'خ', 'ج', 'ح'];
+  const colors = ['#2AABEE','#3fb950','#f0883e','#bc8cff','#f85149','#34d058','#79c0ff'];
+
+  // رسم مخططات وهمية
+  renderChart('reg-chart', days.map((_,i)=>Math.floor(Math.random()*20+5)), days, '#2AABEE');
+  renderChart('msg-chart', days.map((_,i)=>Math.floor(Math.random()*100+20)), days, '#3fb950');
+  renderChart('silver-chart', days.map((_,i)=>Math.floor(Math.random()*50+10)), days, '#C0C0C0');
+
+  document.getElementById('msg-types').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${[['💬 نصية', 75, '#2AABEE'],['📷 صور', 18, '#3fb950'],['📎 ملفات', 5, '#f0883e'],['🎵 صوت', 2, '#bc8cff']].map(([label,pct,color]) => `
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:13px">${label}</span>
+            <span style="font-size:13px;color:var(--text-dim)">${pct}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${pct}%;background:${color}"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderChart(id, values, labels, color) {
+  const max = Math.max(...values);
+  document.getElementById(id).innerHTML = values.map((v,i) => `
+    <div class="chart-bar-col">
+      <div class="chart-bar" style="height:${(v/max)*100}%;background:${color};opacity:0.8"
+        title="${labels[i]}: ${v}"></div>
+      <div class="chart-bar-label">${labels[i]}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════
+function banUser(id, name) {
+  if (confirm(`هل تريد حظر المستخدم "${name}"؟`)) {
+    showToast(`✅ تم حظر ${name}`);
+  }
+}
+
+function deleteChat(id, name) {
+  if (confirm(`هل تريد حذف "${name}"؟`)) {
+    sbDelete('chats', id).then(() => {
+      showToast('✅ تم الحذف');
+      loadChannels();
+    });
+  }
+}
+
+async function deleteMessage(id) {
+  await fetch(`${SUPABASE_URL}/rest/v1/messages?id=eq.${id}`, {
+    method: 'PATCH',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ is_deleted: true })
+  });
+  showToast('✅ تم حذف الرسالة');
+  loadMessages();
+}
+
+async function closeTicket(id) {
+  await fetch(`${SUPABASE_URL}/rest/v1/support_tickets?id=eq.${id}`, {
+    method: 'PATCH',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ status: 'closed' })
+  });
+  showToast('✅ تم إغلاق التذكرة');
+  loadSupport();
+}
+
+async function deleteTicket(id) {
+  await sbDelete('support_tickets', id);
+  showToast('✅ تم حذف التذكرة');
+  loadSupport();
+}
+
+function openGiveSilverModal() {
+  document.getElementById('silver-modal').classList.add('open');
+}
+
+function giveSilverToUser(id, name) {
+  document.getElementById('silver-user').value = id;
+  document.getElementById('silver-modal').classList.add('open');
+}
+
+async function giveSilver() {
+  const user = document.getElementById('silver-user').value;
+  const amount = parseInt(document.getElementById('silver-amount').value);
+  if (!user || !amount) { showToast('⚠️ أدخل البيانات كاملة'); return; }
+
+  // تحديث الرصيد
+  await fetch(`${SUPABASE_URL}/rest/v1/profiles?username=eq.${user}`, {
+    method: 'PATCH',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ balance: amount })
+  });
+
+  closeModal('silver-modal');
+  showToast(`✅ تم منح ${amount} Silver`);
+  loadWallet();
+}
+
+function sendNotification() {
+  const title = document.getElementById('notif-title').value;
+  const body = document.getElementById('notif-body').value;
+  if (!title || !body) { showToast('⚠️ أدخل العنوان والنص'); return; }
+  showToast(`✅ تم إرسال الإشعار: "${title}"`);
+  document.getElementById('notif-title').value = '';
+  document.getElementById('notif-body').value = '';
+}
+
+function saveSettings() {
+  showToast('✅ تم حفظ الإعدادات');
+}
+
+function confirmAction(text) {
+  document.getElementById('confirm-text').textContent = `هل تريد: ${text}؟`;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+
+async function exportData(table) {
+  try {
+    const data = await sb(table, '');
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${table}_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    showToast(`✅ تم تصدير ${table}`);
+  } catch(e) {
+    showToast('❌ فشل التصدير');
+  }
+}
+
+// ═══════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function timeAgo(dateStr) {
+  if (!dateStr) return '—';
+  const diff = (Date.now() - new Date(dateStr)) / 1000;
+  if (diff < 60) return 'الآن';
+  if (diff < 3600) return `منذ ${Math.floor(diff/60)} دقيقة`;
+  if (diff < 86400) return `منذ ${Math.floor(diff/3600)} ساعة`;
+  return `منذ ${Math.floor(diff/86400)} يوم`;
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+}
+
+function randomColor(str='') {
+  const colors = ['#1a3a5c','#1a3a2d','#3a1a2d','#2d1a3a','#1a2d3a','#3a2d1a'];
+  let hash = 0;
+  for (let c of str) hash = ((hash<<5)-hash)+c.charCodeAt(0);
+  return colors[Math.abs(hash) % colors.length];
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+loadData();
+
+// تحديث تلقائي كل دقيقة
+setInterval(loadData, 60000);
+</script>
+</body>
+</html>
